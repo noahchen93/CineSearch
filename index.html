@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CineSearch - 电影信息检索平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-black text-white font-[Inter] min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-black/80 backdrop-blur-sm border-b border-zinc-800/50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="logo.svg" alt="CineSearch Logo" class="w-8 h-8">
+                <h1 class="text-xl font-bold tracking-tight hidden sm:block">CineSearch</h1>
+            </div>
+            
+            <div class="relative flex-1 max-w-md mx-4">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="搜索电影..." 
+                    class="w-full bg-zinc-900 border border-zinc-700 rounded-lg py-2 px-4 focus:outline-none focus:ring-1 focus:ring-zinc-600 text-sm"
+                >
+            </div>
+            
+            <button id="theme-toggle" class="p-2 rounded-full bg-zinc-900 hover:bg-zinc-800 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-8">
+        <!-- Hero Section -->
+        <section class="mb-12">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-zinc-900 to-black">
+                <div class="absolute inset-0 opacity-30 bg-cover bg-center" style="background-image: url('https://r2.flowith.net/files/396f9b89-0b71-42d6-a2f4-d7a68a5d548c/1743172891485-Create.jpeg')"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-transparent"></div>
+                <div class="relative z-10 p-8 md:p-12 py-16 md:py-24">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4 max-w-2xl">
+                        探索电影世界的无限可能
+                    </h2>
+                    <p class="text-zinc-300 mb-8 max-w-xl">
+                        使用我们的电影信息检索平台，轻松获取您喜爱电影的详细信息，包括剧情、演员、导演和评分。基于OMDb API的强大数据支持，让您的电影探索之旅更加精彩。
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button id="random-movie" class="bg-white text-black font-medium px-5 py-2.5 rounded-lg hover:bg-zinc-100 transition-colors">
+                            幸运一击
+                        </button>
+                        <button id="top-rated" class="bg-zinc-800 text-white font-medium px-5 py-2.5 rounded-lg hover:bg-zinc-700 transition-colors border border-zinc-700">
+                            热门推荐
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Genre Filters -->
+        <section class="mb-12">
+            <div class="flex flex-wrap gap-3">
+                <button class="genre-btn px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg border border-zinc-800 transition-colors" data-genre="action">动作</button>
+                <button class="genre-btn px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg border border-zinc-800 transition-colors" data-genre="comedy">喜剧</button>
+                <button class="genre-btn px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg border border-zinc-800 transition-colors" data-genre="drama">剧情</button>
+                <button class="genre-btn px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg border border-zinc-800 transition-colors" data-genre="sci-fi">科幻</button>
+                <button class="genre-btn px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg border border-zinc-800 transition-colors" data-genre="thriller">惊悚</button>
+                <button class="genre-btn px-4 py-2 bg-zinc-900 hover:bg-zinc-800 text-white rounded-lg border border-zinc-800 transition-colors" data-genre="animation">动画</button>
+            </div>
+        </section>
+
+        <!-- Search Results Section -->
+        <section id="search-results-section" class="hidden mb-12">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold">搜索结果</h2>
+                <button id="clear-search" class="text-sm text-zinc-400 hover:text-white flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1">
+                        <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+                    </svg>
+                    清除结果
+                </button>
+            </div>
+            <div id="search-results" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Search results will appear here -->
+            </div>
+            <div id="pagination" class="mt-8 flex justify-center">
+                <!-- Pagination controls will appear here -->
+            </div>
+        </section>
+
+        <!-- Popular Movies Section -->
+        <section id="popular-section">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold">热门电影</h2>
+                <button id="refresh-popular" class="text-sm text-zinc-400 hover:text-white flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M3 21v-5h5"></path>
+                    </svg>
+                    刷新
+                </button>
+            </div>
+            <div id="popular-movies" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Loading placeholders -->
+                <div class="movie-skeleton">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+                <div class="movie-skeleton">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+                <div class="movie-skeleton hidden md:block">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+                <div class="movie-skeleton hidden lg:block">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Classic Movies Section -->
+        <section class="mt-16">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-semibold">经典电影</h2>
+                <button id="refresh-classics" class="text-sm text-zinc-400 hover:text-white flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M3 21v-5h5"></path>
+                    </svg>
+                    刷新
+                </button>
+            </div>
+            <div id="classic-movies" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Loading placeholders -->
+                <div class="movie-skeleton">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+                <div class="movie-skeleton">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+                <div class="movie-skeleton hidden md:block">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+                <div class="movie-skeleton hidden lg:block">
+                    <div class="bg-zinc-800 rounded-lg aspect-[2/3] mb-3 animate-pulse"></div>
+                    <div class="h-5 bg-zinc-800 rounded w-3/4 mb-2 animate-pulse"></div>
+                    <div class="h-4 bg-zinc-800 rounded w-1/2 animate-pulse"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Movie Details Modal -->
+    <div id="movie-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center overflow-auto">
+        <div class="relative bg-zinc-900 max-w-3xl w-full mx-4 rounded-xl overflow-hidden">
+            <button id="close-modal" class="absolute top-4 right-4 z-10 bg-black/60 p-2 rounded-full hover:bg-black/80 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+                </svg>
+            </button>
+            <div id="modal-content">
+                <div class="w-full h-64 md:h-80 bg-cover bg-center relative" id="modal-backdrop">
+                    <div class="absolute inset-0 bg-gradient-to-t from-zinc-900 via-zinc-900/70 to-transparent"></div>
+                </div>
+                <div class="p-6 relative -mt-20 md:-mt-24">
+                    <div class="flex flex-col md:flex-row md:items-start gap-6">
+                        <div class="shrink-0 w-32 md:w-48 -mt-24 md:-mt-48 mx-auto md:mx-0 relative z-10">
+                            <div class="rounded-lg overflow-hidden shadow-2xl">
+                                <img id="modal-poster" src="" alt="Movie poster" class="w-full object-cover">
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <h2 id="modal-title" class="text-xl md:text-2xl font-bold mb-1"></h2>
+                            <div id="modal-year-runtime" class="text-zinc-400 text-sm mb-4 font-geist-mono"></div>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <div id="modal-rating" class="inline-flex items-center px-2 py-1 rounded bg-yellow-500/20 text-yellow-400 text-xs font-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-1">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                                    </svg>
+                                    <span></span>
+                                </div>
+                                <div id="modal-rated" class="px-2 py-1 rounded bg-zinc-800 text-zinc-300 text-xs font-medium"></div>
+                            </div>
+                            
+                            <div id="modal-genre" class="flex flex-wrap gap-2 mb-5">
+                                <!-- Genres will be added here -->
+                            </div>
+                            
+                            <div class="mb-6">
+                                <h3 class="text-sm font-medium text-zinc-400 mb-2">剧情</h3>
+                                <p id="modal-plot" class="text-zinc-200"></p>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h3 class="text-sm font-medium text-zinc-400 mb-2">导演</h3>
+                                    <p id="modal-director" class="text-zinc-200"></p>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium text-zinc-400 mb-2">编剧</h3>
+                                    <p id="modal-writer" class="text-zinc-200"></p>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium text-zinc-400 mb-2">演员</h3>
+                                    <p id="modal-actors" class="text-zinc-200"></p>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-medium text-zinc-400 mb-2">获奖情况</h3>
+                                    <p id="modal-awards" class="text-zinc-200"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loader" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+        <img src="spinner.svg" alt="Loading..." class="w-12 h-12">
+    </div>
+
+    <footer class="mt-16 py-6 border-t border-zinc-800/50">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="text-zinc-400 text-sm">
+                © 2023 CineSearch - 基于 OMDb API
+            </div>
+            <div class="text-zinc-400 text-sm">
+                Built with <a href="https://flowith.net" target="_blank" class="text-white hover:underline">Flowith Oracle</a>.
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        window.addEventListener("wheel", (e)=> {
+            const isPinching = e.ctrlKey
+            if(isPinching) e.preventDefault()
+        }, { passive: false })
+    </script>
+</body>
+</html>
